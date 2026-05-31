@@ -1,0 +1,43 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Build image
+        run: docker build -f infra/Dockerfile -t url-shortener:${GITHUB_SHA} .
+
+      - name: Save image tar
+        run: docker save url-shortener:${GITHUB_SHA} -o url-shortener.tar
+
+      - name: Copy artifacts to server
+        env:
+          SSH_HOST: ${{ secrets.DEPLOY_HOST }}
+          SSH_USER: ${{ secrets.DEPLOY_USER }}
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "${SSH_KEY}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "${SSH_HOST}" >> ~/.ssh/known_hosts
+          scp url-shortener.tar "${SSH_USER}@${SSH_HOST}:/opt/url-shortener/url-shortener.tar"
+          scp infra/docker-compose.yml "${SSH_USER}@${SSH_HOST}:/opt/url-shortener/docker-compose.yml"
+          scp infra/Caddyfile "${SSH_USER}@${SSH_HOST}:/opt/url-shortener/Caddyfile"
+
+      - name: Restart service on server
+        env:
+          SSH_HOST: ${{ secrets.DEPLOY_HOST }}
+          SSH_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          ssh "${SSH_USER}@${SSH_HOST}" "cd /opt/url-shortener && docker load -i url-shortener.tar && docker compose up -d --force-recreate"

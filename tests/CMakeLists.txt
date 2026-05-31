@@ -1,0 +1,26 @@
+add_executable(integration_tests
+  integration/api_tests.cpp
+)
+target_link_libraries(integration_tests PRIVATE url_shortener_lib)
+
+add_executable(unit_short_code_tests unit/short_code_tests.cpp)
+target_link_libraries(unit_short_code_tests PRIVATE url_shortener_lib)
+
+add_executable(unit_url_validator_tests unit/url_validator_tests.cpp)
+target_link_libraries(unit_url_validator_tests PRIVATE url_shortener_lib)
+
+add_executable(unit_rate_limiter_tests unit/rate_limiter_tests.cpp)
+target_link_libraries(unit_rate_limiter_tests PRIVATE url_shortener_lib)
+
+add_executable(unit_database_tests unit/database_tests.cpp)
+target_link_libraries(unit_database_tests PRIVATE url_shortener_lib)
+
+add_executable(unit_migrations_tests unit/migrations_tests.cpp)
+target_link_libraries(unit_migrations_tests PRIVATE url_shortener_lib)
+
+add_test(NAME unit_short_code_tests COMMAND unit_short_code_tests)
+add_test(NAME unit_url_validator_tests COMMAND unit_url_validator_tests)
+add_test(NAME unit_rate_limiter_tests COMMAND unit_rate_limiter_tests)
+add_test(NAME unit_database_tests COMMAND unit_database_tests)
+add_test(NAME unit_migrations_tests COMMAND unit_migrations_tests)
+add_test(NAME integration_tests COMMAND integration_tests)

@@ -1,0 +1,6 @@
+[submodule "libs/http-server"]
+	path = libs/http-server
+	url = https://github.com/sotn4m/http-server.git
+[submodule "libs/json"]
+	path = libs/json
+	url = https://github.com/sotn4m/json.git

@@ -1,0 +1,12 @@
+build/
+.clangd
+.cache/
+.idea/
+.vscode/
+.DS_Store
+*.swp
+*.tmp
+.env
+data/
+backups/
+coverage/

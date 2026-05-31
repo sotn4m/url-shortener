@@ -10,6 +10,11 @@ option(URL_SHORTENER_BUILD_TESTS "Build test targets" ON)
 
 find_package(Boost 1.81 REQUIRED CONFIG COMPONENTS headers)
 find_package(SQLite3 REQUIRED)
+if (NOT TARGET SQLite::SQLite3 AND TARGET SQLite3::SQLite3)
+  add_library(SQLite::SQLite3 ALIAS SQLite3::SQLite3)
+elseif (NOT TARGET SQLite3::SQLite3 AND TARGET SQLite::SQLite3)
+  add_library(SQLite3::SQLite3 ALIAS SQLite::SQLite3)
+endif()
 
 set(HTTP_SERVER_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(HTTP_SERVER_BUILD_TESTS OFF CACHE BOOL "" FORCE)
